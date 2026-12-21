@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreDNKSectionRequest;
+use App\Http\Requests\Admin\UpdateDNKSectionRequest;
+use App\Http\Resources\DNKDisciplineResource;
 use App\Models\DNKDiscipline;
 use App\Models\DNKSection;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class DNKSectionController extends Controller
@@ -16,37 +19,31 @@ class DNKSectionController extends Controller
     }
 
    public function getAllDisciplines(){
-        return DNKDiscipline::all();
+        return DNKDisciplineResource::collection(DNKDiscipline::all());
    }
 
-    public function store(Request $request){
-        $section_data = json_decode($request->section, true);
-        if ($request->hasFile('pdf_file')) {
-            $path = $request->file('pdf_file')->store('public/dnk/schedules');
-        } else {
-            $path = null;
-        }
-        $section = DNKSection::create(
-            [
-                'name' => $section_data['name'],
-                'description' => $section_data['description'],
-                'file_path' => $path,
-            ]
-        );
+    public function store(StoreDNKSectionRequest $request){
+        // section — JSON-строка; разбор и валидация в StoreDNKSectionRequest
+        $sectionData = $request->sectionData();
+        $path = $request->hasFile('pdf_file')
+            ? $request->file('pdf_file')->store('public/dnk/schedules')
+            : null;
 
-        foreach($section_data['disciplines'] as $discipline){
-            DNKDiscipline::create(
-                [
-                    'name' => $discipline['name'],
-                    'description' => $discipline['description'],
-                    'dnk_section_id' => $section->id,
-                    'class_school' => $discipline['class_school'],
-                ]
+        // раздел и его дисциплины сохраняются вместе или не сохраняются вовсе
+        DB::transaction(function () use ($sectionData, $path) {
+            $section = DNKSection::create(
+                $sectionData->toArray() + ['file_path' => $path]
             );
-        }
 
-        $dnkSections = DNKSection::all();
-        return view('admin.dnk_sections.list', compact('dnkSections'));
+            foreach($sectionData->disciplines as $discipline){
+                DNKDiscipline::create(
+                    $discipline->toArray() + ['dnk_section_id' => $section->id]
+                );
+            }
+        });
+
+        return redirect()->route('admin.dnk-section')
+            ->with('success', 'Раздел успешно добавлен');
     }
 
     public function create(){
@@ -61,51 +58,53 @@ class DNKSectionController extends Controller
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateDNKSectionRequest $request, $id)
     {
         $section = DNKSection::findOrFail($id);
-        $section_data = json_decode($request->section, true);
+        $sectionData = $request->sectionData();
 
-        $section->update([
-            'name' => $section_data['name'],
-            'description' => $section_data['description'],
-        ]);
-
+        $newPath = null;
         if ($request->hasFile('pdf_file')) {
             if ($section->file_path && Storage::exists($section->file_path)) {
                 Storage::delete($section->file_path);
             }
 
-            $path = $request->file('pdf_file')->store('public/dnk/schedules');
-            $section->update(['file_path' => $path]);
+            $newPath = $request->file('pdf_file')->store('public/dnk/schedules');
         }
 
-        DNKDiscipline::where('dnk_section_id', $id)->delete();
+        // раздел и его дисциплины обновляются вместе: при ошибке старые дисциплины не потеряются
+        DB::transaction(function () use ($section, $sectionData, $newPath) {
+            $section->update(
+                $sectionData->toArray() + ($newPath !== null ? ['file_path' => $newPath] : [])
+            );
 
-        foreach ($section_data['disciplines'] as $discipline) {
-            DNKDiscipline::create([
-                'name' => $discipline['name'],
-                'description' => $discipline['description'],
-                'dnk_section_id' => $section->id,
-                'class_school' => $discipline['class_school'],
-            ]);
-        }
+            DNKDiscipline::where('dnk_section_id', $section->id)->delete();
 
-        $dnkSections = DNKSection::all();
-        return view('admin.dnk_sections.list', compact('dnkSections'));
+            foreach ($sectionData->disciplines as $discipline) {
+                DNKDiscipline::create(
+                    $discipline->toArray() + ['dnk_section_id' => $section->id]
+                );
+            }
+        });
+
+        return redirect()->route('admin.dnk-section')
+            ->with('success', 'Раздел успешно обновлён');
     }
 
     public function destroy($id)
     {
         $section = DNKSection::findOrFail($id);
-        DNKDiscipline::where('dnk_section_id', $id)->delete();
+
+        DB::transaction(function () use ($section) {
+            DNKDiscipline::where('dnk_section_id', $section->id)->delete();
+            $section->delete();
+        });
 
         if ($section->file_path && Storage::exists($section->file_path)) {
             Storage::delete($section->file_path);
         }
-        $section->delete();
-        $dnkSections = DNKSection::all();
 
-        return view('admin.dnk_sections.list', compact('dnkSections'));
+        return redirect()->route('admin.dnk-section')
+            ->with('success', 'Раздел успешно удалён');
     }
 }

@@ -187,8 +187,8 @@
                     @if($sender)
                         <div id="vue-chat-box" class="h-100">
                             <chatbox
-                                :friend="{{ $sender }}"
-                                :current-user="{{ auth()->user() }}"
+                                :friend="{{ \App\Http\Resources\UserResource::make($sender)->toJson() }}"
+                                :current-user="{{ \App\Http\Resources\UserResource::make(auth()->user())->toJson() }}"
                             >
                             </chatbox>
                         </div>

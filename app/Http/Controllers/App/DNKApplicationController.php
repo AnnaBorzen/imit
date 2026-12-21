@@ -3,33 +3,27 @@
 namespace App\Http\Controllers\App;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\App\StoreDNKApplicationRequest;
 use App\Models\DNKApplication;
 use App\Models\DNKApplicationToDiscipline;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DNKApplicationController extends Controller
 {
-    public function store(Request $request){
-        try {
-            $validatedData = $request->validate([
-                'full_name' => 'required|max:255',
-                'certificate' => 'string|nullable',
-                'class_number' => 'required',
-                'school' => 'required',
-                'full_name_parent' => 'string|required',
-                'phone' => 'string|required',
-                'email' => 'required',
-                'direction' => 'required',
-            ]);
+    public function store(StoreDNKApplicationRequest $request){
+        // 422 с errors формирует сам FormRequest — FormSchool.vue ждёт именно такой ответ
+        $validatedData = $request->validated();
 
-            try {
+        try {
+            // заявка и выбранные направления сохраняются вместе или не сохраняются вовсе
+            DB::transaction(function () use ($validatedData) {
                 $application = DNKApplication::create([
                     'full_name' => $validatedData['full_name'],
                     'full_name_parent' => $validatedData['full_name_parent'],
                     'phone' => $validatedData['phone'],
                     'email' => $validatedData['email'],
-                    'certificate' => $validatedData['certificate'] ?? null,
-                    'class_number' => $validatedData['class_number'],
+                    'certificate' => $validatedData['certificate'],
+                    'class_number' => (string) $validatedData['class_number'],
                     'school' => $validatedData['school'],
                 ]);
 
@@ -39,26 +33,23 @@ class DNKApplicationController extends Controller
                         'dnk_discipline_id' => $direction,
                     ]);
                 }
-            } catch (\Exception $e) {
-
-                return redirect()->back()
-                    ->withInput()
-                    ->withErrors(['db_error' => 'Ошибка сохранения в базу данных: '.$e->getMessage()]);
+            });
+        } catch (\Exception $e) {
+            // форма отправляется через axios и ошибки читает из JSON
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Ошибка сохранения в базу данных',
+                ], 500);
             }
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Данные успешно сохранены!',
-            ], 200);
-
-        } catch (\Illuminate\Validation\ValidationException $e) {
             return redirect()->back()
                 ->withInput()
-                ->withErrors($e->errors());
-        } catch (\Exception $e) {
-            return redirect()->back()
-                ->withInput()
-                ->withErrors(['unexpected_error' => 'Произошла непредвиденная ошибка: '.$e->getMessage()]);
+                ->withErrors(['db_error' => 'Ошибка сохранения в базу данных: '.$e->getMessage()]);
         }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Данные успешно сохранены!',
+        ], 200);
     }
 }

@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateDNKScheduleRequest;
 use App\Models\DNKSchedule;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DNKScheduleController extends Controller
 {
@@ -26,23 +27,21 @@ class DNKScheduleController extends Controller
         return view('admin.dnk_schedule.show', compact('schedule'));
     }
 
-    public function update(Request $request){
-        $schedule_data = $request->schedule;
-        foreach ($schedule_data as $schedule) {
-            foreach ($schedule['items'] as $item) {
-                DNKSchedule::updateOrCreate(
-                    ['id' => $item['id'] ?? null],
-                    [
-                        'auditory' => $item['auditory'],
-                        'time_start' => $item['time_start'],
-                        'discipline_id' => $item['discipline_id'],
-                        'weekday' => $item['weekday'],
-                    ]
-                );
+    public function update(UpdateDNKScheduleRequest $request){
+        // schedule() возвращает типизированные DTO уже провалидированного расписания
+        DB::transaction(function () use ($request) {
+            foreach ($request->schedule() as $day) {
+                foreach ($day->items as $item) {
+                    DNKSchedule::updateOrCreate(
+                        ['id' => $item->id],
+                        $item->toArray()
+                    );
+                }
             }
-        }
+        });
 
-        return redirect()->route('admin.dnk_schedule')
-            ->with('success', 'Расписание успешно добавлено');
+        // имя маршрута — admin.dnk-schedule (через дефис, как в routes/web.php)
+        return redirect()->route('admin.dnk-schedule')
+            ->with('success', 'Расписание успешно сохранено');
     }
 }

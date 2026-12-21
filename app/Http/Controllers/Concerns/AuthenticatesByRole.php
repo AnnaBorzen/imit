@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Concerns;
 
 use App\Enums\UserRole;
+use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -21,13 +21,9 @@ trait AuthenticatesByRole
      *
      * @param  array<int, UserRole>  $roles
      */
-    protected function attemptRoleLogin(Request $request, array $roles, string $redirectTo): RedirectResponse
+    protected function attemptRoleLogin(LoginRequest $request, array $roles, string $redirectTo): RedirectResponse
     {
-        $request->validate([
-            'name' => ['required', 'string'],
-            'password' => ['required', 'string'],
-        ]);
-
+        // типы полей уже проверены в LoginRequest; здесь — логин, пароль, роль и лимит попыток
         $throttleKey = 'login:'.mb_strtolower((string) $request->input('name')).'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {

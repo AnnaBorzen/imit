@@ -122,7 +122,10 @@ export default {
         },
         save() {
             const formData = new FormData();
-            formData.append('pdf_file', this.section.file);
+            // файл добавляем только если он реально выбран: иначе FormData превратит null в строку "null"
+            if (this.section.file instanceof File) {
+                formData.append('pdf_file', this.section.file);
+            }
             formData.append('section', JSON.stringify(this.section));
 
             const url = this.isEdit

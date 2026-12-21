@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateAuthorRoleRequest;
 use App\Models\Authors;
 use App\Models\User;
-use Illuminate\Http\Request;
 
 class AvtorController extends Controller
 {
@@ -25,7 +25,7 @@ class AvtorController extends Controller
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateAuthorRoleRequest $request, $id)
     {
         $author = Authors::findOrFail($id);
         $user = User::findOrFail($author->user_id);
@@ -45,9 +45,9 @@ class AvtorController extends Controller
     {
         $author = Authors::findOrFail($id);
         $author->delete();
-        $authors = Authors::all();
 
-        return view('admin.avtors.index', compact('authors'));
+        return redirect()->route('admin.author')
+            ->with('success', 'Автор удалён');
     }
 
 }

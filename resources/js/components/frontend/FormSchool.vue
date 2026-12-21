@@ -217,7 +217,13 @@ export default {
 
             } catch (error) {
                 if (error.response && error.response.status === 422) {
-                    this.errors = error.response.data.errors;
+                    // Laravel отдаёт errors как {поле: [сообщение, ...]}, а шаблон выводит
+                    // значение как строку — берём первое сообщение по каждому полю
+                    this.errors = Object.fromEntries(
+                        Object.entries(error.response.data.errors).map(
+                            ([field, messages]) => [field, messages[0]]
+                        )
+                    );
                 } else {
                     console.error("Ошибка при отправке формы:", error);
                     this.messages = "Произошла ошибка при отправке формы";

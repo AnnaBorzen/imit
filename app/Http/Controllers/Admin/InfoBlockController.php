@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateInfoBlockRequest;
 use App\Models\InfoBlock;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class InfoBlockController extends Controller
 {
@@ -13,20 +14,18 @@ class InfoBlockController extends Controller
         return view('admin.info-block.edit', compact('infoBlock'));
     }
 
-    public function update(Request $request){
-        $schedule_data = $request->info_block;
-        foreach ($schedule_data as $schedule) {
-            InfoBlock::updateOrCreate(
-                ['id' => $schedule['id'] ?? null],
-                [
-                    'text' => $schedule['text'],
-                    'color' => $schedule['color'],
-                    'type' => $schedule['type'],
-                ]
-            );
-        }
+    public function update(UpdateInfoBlockRequest $request){
+        // серия updateOrCreate — одна транзакция, чтобы не сохранить половину блоков
+        DB::transaction(function () use ($request) {
+            foreach ($request->infoBlocks() as $item) {
+                InfoBlock::updateOrCreate(
+                    ['id' => $item->id],
+                    $item->toArray()
+                );
+            }
+        });
 
-        $infoBlock = InfoBlock::all();
-        return view('admin.info-block.edit', compact('infoBlock'));
+        return redirect()->route('admin.info-block')
+            ->with('success', 'Информационные блоки сохранены');
     }
 }

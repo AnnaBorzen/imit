@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreScheduleRequest;
+use App\Http\Requests\Admin\UpdateScheduleRequest;
+use App\Http\Resources\TypeScheduleResource;
 use App\Models\GeneralSchedule;
 use App\Models\TypeSchedule;
-use Illuminate\Http\Request;
 
 class ScheduleController extends Controller
 {
@@ -28,47 +30,34 @@ class ScheduleController extends Controller
         ]);
     }
 
-    public function update($id, Request $request)
+    public function update(UpdateScheduleRequest $request, $id)
     {
-        $scheduleGeneralData = json_decode($request->scheduleGeneral, true);
+        // scheduleGeneral — JSON-строка; разбор и валидация в UpdateScheduleRequest
+        $scheduleData = $request->scheduleData();
 
-        $scheduleGenerateId = $id;
+        $scheduleGeneral = GeneralSchedule::where('id', $id)->firstOrFail();
 
-        if ($request->file('pdf_file')){
-            $path = $request->file('pdf_file')->store('public/schedules');
+        if ($request->file('pdf_file')) {
+            $scheduleGeneral->file_path = $request->file('pdf_file')->store('public/schedules');
         }
 
-        $scheduleGeneral = GeneralSchedule::where('id', $scheduleGenerateId)->firstOrFail();
-        $scheduleGeneral->file_path = $path ?? $scheduleGeneral->file_path;
-        $scheduleGeneral->name = $scheduleGeneralData['name'];
-        $scheduleGeneral->date_start = $scheduleGeneralData['date_start'];
-        $scheduleGeneral->date_end = $scheduleGeneralData['date_end'];
-        $scheduleGeneral->type_schedule_id = $scheduleGeneralData['type_schedule_id'];
-        $scheduleGeneral->groups = $scheduleGeneralData['groups'];
+        $scheduleGeneral->name = $scheduleData->name;
+        $scheduleGeneral->date_start = $scheduleData->dateStart;
+        $scheduleGeneral->date_end = $scheduleData->dateEnd;
+        $scheduleGeneral->type_schedule_id = $scheduleData->typeScheduleId;
+        $scheduleGeneral->groups = $scheduleData->groups;
         $scheduleGeneral->save();
 
         return redirect()->route('admin.schedule')
             ->with('success', 'Расписание успешно обновлено');
     }
 
-    public function store(Request $request){
-        $request->validate([
-            'scheduleGeneral' => 'required|json',
-            'pdf_file' => 'required|mimes:pdf|max:2048',
-        ]);
-        $scheduleGeneral = $request->input('scheduleGeneral');
-        $scheduleGeneral = json_decode($scheduleGeneral, true);
+    public function store(StoreScheduleRequest $request){
+        $scheduleData = $request->scheduleData();
         $path = $request->file('pdf_file')->store('public/schedules');
 
         GeneralSchedule::create(
-            [
-                'name' => $scheduleGeneral['name'],
-                'date_start' => $scheduleGeneral['date_start'],
-                'date_end' => $scheduleGeneral['date_end'],
-                'file_path' => $path,
-                'type_schedule_id' => $scheduleGeneral['type_schedule_id'],
-                'groups' => $scheduleGeneral['groups'],
-            ]
+            $scheduleData->toArray() + ['file_path' => $path]
         );
 
         return redirect()->route('admin.schedule')
@@ -76,7 +65,7 @@ class ScheduleController extends Controller
     }
 
     public function getAllTypeSchedule(){
-        return TypeSchedule::all();
+        return TypeScheduleResource::collection(TypeSchedule::all());
     }
 
     public function destroy($id)

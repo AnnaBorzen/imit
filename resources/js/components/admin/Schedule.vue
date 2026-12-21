@@ -84,7 +84,10 @@ export default {
         },
         save(){
             const formData = new FormData();
-            formData.append('pdf_file', this.scheduleGeneral.file);
+            // файл добавляем только если он реально выбран: иначе FormData превратит null в строку "null"
+            if (this.scheduleGeneral.file instanceof File) {
+                formData.append('pdf_file', this.scheduleGeneral.file);
+            }
             formData.append('scheduleGeneral', JSON.stringify(this.scheduleGeneral));
 
             let url;
