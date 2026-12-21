@@ -1,0 +1,218 @@
+.department-info {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    max-width: 1800px;
+    margin: 20px auto;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    display: flex; align-content: center; justify-content: center; align-items: center;
+    @media (max-width: 992px) {
+       flex-direction: column;
+    }
+}
+
+.img-teacher{
+    max-width: 200px;
+    @media (max-width: 992px) {
+        max-width: 100px;
+    }
+}
+
+.department-info-teachers{
+    @media (max-width: 992px) {
+        display: none;
+    }
+}
+
+.department-info-teachers-mobile{
+    display: none;
+    @media (max-width: 992px) {
+        display: block;
+    }
+}
+
+.department-head {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e9ecef;
+    text-align: center; max-width: 200px;
+}
+
+.contact-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.contact-list li {
+    margin-bottom: 12px;
+    display: flex;
+    color: #495057;
+}
+
+.contact-list svg {
+    margin-right: 10px;
+    color: #712cf9;
+}
+
+.department-info-item {
+    color: #6c757d;
+}
+
+.department-info-item-h{
+    font-weight: 700;
+    font-size: 18px;
+    @media (max-width: 992px) {
+        font-size: 15px;
+    }
+}
+
+.phone, .email {
+    transition: color 0.2s;
+}
+
+.phone:hover, .email:hover {
+    color: #712cf9;
+    cursor: pointer;
+}
+
+.university-center-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+    line-height: 1.6;
+}
+
+.center-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    border-bottom: 2px solid #2c3e50;
+    padding-bottom: 1.5rem;
+}
+
+.center-header h1 {
+    color: #2c3e50;
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.foundation-info {
+    font-style: italic;
+    color: #7f8c8d;
+}
+
+.grid-container {
+    display: grid;
+    flex-direction: row;
+
+    @media (max-width: 992px) {
+        margin-left: 0;
+    }
+}
+
+.styled-list {
+    list-style-type: none;
+    padding-left: 0;
+}
+
+.styled-list li {
+    padding: 0.5rem 0;
+    position: relative;
+    padding-left: 1.5rem;
+}
+
+.styled-list li:before {
+    content: "•";
+    color: #712cf9;
+    font-size: 1.5rem;
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.team-stats {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    @media (max-width: 992px) {
+        flex-direction: column;
+    }
+}
+
+.stat-item {
+    background: #712cf9;
+    padding: 1rem;
+    border-radius: 8px;
+    min-width: 100px;
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+}
+
+.research-section {
+    margin: 3rem 0;
+}
+
+.research-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.research-card {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border-left: 4px solid #712cf9;
+    transition: transform 0.3s ease;
+    @media (max-width: 992px) {
+        font-size: 20px;
+    }
+}
+
+.research-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.research-card h3 {
+    color: #2c3e50;
+    margin-top: 0;
+    @media (max-width: 992px) {
+        font-size: 20px;
+    }
+}
+
+.resources-list {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+}
+
+.resource-item {
+    text-align: center;
+    padding: 1rem;
+    min-width: 200px;
+}
+
+.resource-item i {
+    font-size: 2.5rem;
+    color: #712cf9;
+    margin-bottom: 1rem;
+}

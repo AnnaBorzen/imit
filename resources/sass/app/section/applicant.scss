@@ -1,0 +1,71 @@
+.applicant-info-block{
+    display: flex;
+    flex-direction: column;
+    @media (max-width: 992px) {
+        justify-content: center;
+    }
+}
+
+.applicant-info-block-div{
+    display: flex;
+    flex-direction: row;
+    @media (max-width: 992px) {
+        flex-direction: column;
+    }
+}
+
+.applicant-info-block-div-h{
+    font-weight: 600;
+    font-size: 20px;
+    color: #712cf9;
+}
+
+.applicant-info-item{
+    width: 600px;
+    margin: 30px;
+    @media (max-width: 992px) {
+        width: 90%;
+        margin: 10px;
+    }
+}
+
+.abitur-doc{
+    text-align: center;
+    margin: 40px;
+    @media (max-width: 992px) {
+        display: none;
+    }
+}
+
+.abitur-doc-mobile{
+    display: none;
+}
+
+@media (max-width: 992px) {
+    .abitur-doc-mobile{
+        display: block;
+
+    }
+}
+
+.work-priem{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    margin: 40px;
+    @media (max-width: 992px) {
+        flex-direction: column;
+        margin: 10px;
+    }
+}
+
+.accordion-header-abitur{
+    display: flex;
+    flex-direction: row;
+    @media (max-width: 992px) {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+

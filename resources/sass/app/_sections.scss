@@ -1,0 +1,90 @@
+.abitur-p{
+    font-size: 25px;
+}
+
+.abitur-p-2{
+    font-size: 18px;
+}
+
+.abitur-title-div{
+    padding: 20px;
+    @media (max-width: 992px) {
+        padding: 5px;
+        width: 100%;
+        padding-top: 20px;
+    }
+}
+.abitur-description-div{
+    padding: 20px;
+    @media (max-width: 992px) {
+        padding: 5px;
+        width: 100%;
+    }
+}
+.abitur-img-div{
+   padding: 20px;
+    @media (max-width: 992px) {
+        padding: 5px;
+    }
+}
+
+.accordion-button-abitur{
+    margin: 50px;
+    border-radius: 10px !important;
+    border: 2px solid #5A22C9;
+    width: 200px;
+    height: 50px;
+    @media (max-width: 992px) {
+        margin: 10px;
+        width: 80%;
+    }
+}
+
+@media (max-width: 992px) {
+    .mob-btn-abitur{
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+}
+
+.accordion-button:not(.collapsed) {
+    color: inherit; /* Цвет текста как у обычного состояния */
+    background-color: transparent; /* Прозрачный фон */
+    box-shadow: none; /* Убирает тень */
+}
+
+.table-schedule{
+    margin-top: 50px;
+    .btn-schedule-mobile{
+        margin-top: 30px;
+    }
+}
+
+@media (max-width: 992px) {
+    .btn-schedule-mobile{
+        min-width: 30px !important;
+        max-width: 30px !important;
+        padding: 8px 2rem;
+    }
+    .table-mobile{
+        font-size: 13px;
+    }
+    .student-info-item{
+        width: 100%;
+    }
+    .homepage-list{
+        text-align: center;
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+}
+
+.student-info{
+    display: flex;
+    flex-direction: row;
+    align-content: center;
+    @media (max-width: 992px) {
+        flex-direction: column;
+    }
+}

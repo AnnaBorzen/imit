@@ -1,0 +1,41 @@
+:root {
+    font-family: Inter, sans-serif !important;
+    font-feature-settings: 'liga' 1, 'calt' 1; /* fix for Chrome */
+}
+//@supports (font-variation-settings: normal) {
+//    :root { font-family: InterVariable, sans-serif; }
+//}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-family: Inter, sans-serif !important;
+}
+
+main {
+    flex: 1;
+}
+
+footer {
+    margin-top: auto;
+}
+
+// Variables
+@import 'variables';
+
+// Bootstrap
+@import 'bootstrap/scss/bootstrap';
+
+@import 'app/_header.scss';
+@import 'app/news.scss';
+@import 'app/_footer.scss';
+@import 'app/_main-imit.scss';
+@import 'app/_sections.scss';
+@import 'app/departament.scss';
+@import 'app/journal.scss';
+@import 'app/section/students/block.scss';
+@import 'app/section/applicant.scss';
+@import 'app/section/school-student.scss';
+@import 'app/contact.scss';
+@import 'app/info.scss';

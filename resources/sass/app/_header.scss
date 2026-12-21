@@ -1,0 +1,150 @@
+$bd-violet: #3f28d5;
+$white: #ffffff;
+
+// Базовые стили
+.navbar-new {
+    background-color: $bd-violet !important;
+    padding: 10px 0;
+}
+
+.nav-link {
+    font-size: 15px;
+    margin-right: 25px;
+
+    @media (max-width: 991.98px) {
+        margin-right: 0;
+        padding: 10px 15px;
+        text-align: center;
+    }
+}
+
+.navbar-nav {
+    margin-right: 150px;
+
+    @media (max-width: 991.98px) {
+        margin-right: 0;
+        padding: 10px 0;
+    }
+}
+
+.nav-link-new {
+    color: $white !important;
+
+    &:hover {
+        opacity: 0.8;
+    }
+}
+
+// Стили для кнопки меню в мобильной версии
+.navbar-toggler {
+    border: none;
+    padding: 5px;
+    margin-right: 20px;
+
+    &:focus {
+        box-shadow: none;
+    }
+
+    img {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+// Стили для контейнера
+.container-fluid.navbar-new {
+    padding: 0 15px;
+
+    @media (min-width: 992px) {
+        padding: 0;
+    }
+}
+
+.navbar-brand {
+    margin-left: 20px;
+
+    @media (min-width: 992px) {
+        margin-left: 200px;
+    }
+
+    img {
+        height: 40px;
+        width: auto;
+
+        @media (max-width: 767.98px) {
+            height: 35px;
+        }
+    }
+}
+
+// Стили для кнопок
+.btn-bd-primary, .btn-bd-primary-new {
+    font-weight: 600;
+    min-width: 150px;
+    padding: 8px 2rem;
+    margin: 5px 0;
+
+    @media (max-width: 991.98px) {
+        display: block;
+        width: 100%;
+        max-width: 200px;
+        margin: 10px auto;
+    }
+}
+
+.btn-bd-primary {
+    color: $white;
+    background-color: $bd-violet;
+    border-color: $bd-violet;
+
+    &:hover {
+        color: $white;
+        background-color: darken-color($bd-violet, 10%);
+        border-color: darken-color($bd-violet, 10%);
+    }
+
+    &:active {
+        color: $white;
+        background-color: darken-color($bd-violet, 20%);
+        border-color: darken-color($bd-violet, 20%);
+    }
+
+    &:focus {
+        box-shadow: 0 0 0 0.25rem rgba($bd-violet, 0.25);
+    }
+}
+
+.btn-bd-primary-new {
+    color: $bd-violet;
+    background-color: $white;
+    border-color: $white;
+
+    &:hover {
+        color: $bd-violet;
+        background-color: darken-color($white, 10%);
+        border-color: darken-color($white, 10%);
+    }
+
+    &:active {
+        color: $bd-violet;
+        background-color: darken-color($white, 20%);
+        border-color: darken-color($white, 20%);
+    }
+
+    &:focus {
+        box-shadow: 0 0 0 0.25rem rgba($white, 0.25);
+    }
+}
+
+// Разделительная линия
+.navbar-divider {
+    width: 100%;
+    height: 2px;
+    background-color: #fafafa;
+    border-radius: 2px;
+}
+
+// Функция для затемнения цвета
+@function darken-color($color, $amount) {
+    @return adjust-color($color, $lightness: -$amount);
+}

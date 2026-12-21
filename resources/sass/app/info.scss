@@ -1,0 +1,213 @@
+.imit-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px;
+    color: #333;
+    line-height: 1.6;
+    @media (max-width: 992px) {
+        padding: 5px 5px;
+    }
+}
+
+.imit-title {
+    font-size: 2.5rem;
+    color: #2c3e50;
+    text-align: center;
+    margin-bottom: 20px;
+    @media (max-width: 992px) {
+        font-size: 30px;
+    }
+}
+
+.imit-section-title {
+    font-size: 2rem;
+    color: #2c3e50;
+    margin: 50px 0 30px;
+    position: relative;
+    padding-bottom: 15px;
+}
+
+.imit-section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 80px;
+    height: 3px;
+    background: #712cf9;
+}
+
+.imit-subtitle {
+    font-size: 1.5rem;
+    color: #2c3e50;
+    margin: 30px 0 15px;
+}
+
+.imit-text-block {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.imit-text-block p {
+    margin-bottom: 15px;
+}
+
+/* Стили для таймлайна */
+.imit-timeline {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.imit-timeline::before {
+    content: '';
+    position: absolute;
+    width: 4px;
+    background: #712cf9;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    margin-left: -2px;
+}
+
+.timeline-item {
+    padding: 10px 40px;
+    position: relative;
+    width: 50%;
+    box-sizing: border-box;
+    @media (max-width: 992px) {
+        padding: 5px 5px;
+    }
+}
+
+.timeline-item:nth-child(odd) {
+    left: 0;
+}
+
+.timeline-item:nth-child(even) {
+    left: 50%;
+}
+
+.timeline-year {
+    padding: 10px 15px;
+    background: #712cf9;
+    color: white;
+    border-radius: 5px;
+    font-weight: bold;
+    display: inline-block;
+    margin-bottom: 10px;
+}
+
+.timeline-content {
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 5px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+/* Стили для статистики */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin: 30px 0;
+    @media (max-width: 992px) {
+        padding: 5px 5px;
+    }
+}
+
+.stat-item {
+    text-align: center;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #712cf9;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 1rem;
+    color: #666;
+}
+
+.imit-departments {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    list-style-type: none;
+}
+
+.imit-departments li {
+    padding: 10px 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.imit-departments li:last-child {
+    border-bottom: none;
+}
+
+/* Стили для преимуществ */
+.advantages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    margin-top: 30px;
+}
+
+.advantage-card {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+}
+
+.advantage-card:hover {
+    transform: translateY(-5px);
+}
+
+.advantage-icon {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+.advantage-card h3 {
+    color: #2c3e50;
+    margin-top: 0;
+}
+
+/* Стили для выпускников */
+.companies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 30px 0;
+}
+
+.company-logo {
+    background: #712cf9;
+    color: white;
+    padding: 15px;
+    border-radius: 5px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.imit-quote {
+    border-left: 4px solid #712cf9;
+    padding: 15px 20px;
+    background: #f8f9fa;
+    font-style: italic;
+    margin: 30px 0;
+}
+
+

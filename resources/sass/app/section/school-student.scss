@@ -1,0 +1,245 @@
+.school-student-h{
+    font-size: 64px;
+    font-weight: 600;
+    @media (max-width: 992px) {
+        font-size: 35px;
+    }
+}
+
+.school-form{
+    display: flex;
+    flex-direction: row;
+    @media (max-width: 992px) {
+        flex-direction: column;
+    }
+}
+
+.container-form{
+    margin: 50px;
+}
+
+.school-item-mobile{
+    margin-right: 5px;
+}
+
+@media (max-width: 992px) {
+    .school-item-mobile{
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        margin-bottom: 20px;
+    }
+    .container-form{
+        margin: 0;
+        margin-bottom: 20px;
+        padding: 0;
+    }
+}
+
+.school-student-h-1{
+    margin-left: 20px;
+}
+
+.school-student-h-2{
+    margin-left: 100px;
+}
+
+.school-student-h-3{
+    margin-left: 140px;
+}
+
+.school-student-h2{
+    color: #712cf9;
+    font-size: 32px;
+}
+
+.dnk-home{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    @media (max-width: 992px) {
+        display: none;
+    }
+}
+
+.dnk-home-mb{
+    display: none;
+    @media (max-width: 992px) {
+        display: block;
+        text-align: center;
+    }
+}
+
+.directions-container {
+    padding: 80px 15px;
+    max-width: 1200px;
+    margin: 0 auto;
+    @media (max-width: 992px) {
+        padding: 20px 15px;
+    }
+}
+
+.directions-title {
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 50px;
+    font-size: 2.2rem;
+    position: relative;
+    padding-bottom: 15px;
+}
+
+.directions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+}
+
+.course-card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.course-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+}
+
+.course-card .card-img-top {
+    height: 200px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.course-card .card-body {
+    padding: 25px;
+}
+
+.course-card .card-title {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+}
+
+.course-card .card-text {
+    color: #7f8c8d;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.course-card .card-footer {
+    padding: 0 25px 25px;
+    margin-top: auto;
+}
+
+/* Стили для модального окна */
+.modal-content {
+    border-radius: 16px;
+    border: none;
+    overflow: hidden;
+}
+
+.modal-header {
+    border-bottom: 1px solid #ecf0f1;
+    padding: 25px;
+    background-color: #f8f9fa;
+}
+
+.modal-title {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 1.5rem;
+}
+
+.modal-body {
+    padding: 25px;
+}
+
+.section-meta {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.section-meta p {
+    margin-bottom: 8px;
+    color: #555;
+}
+
+.section-meta i {
+    margin-right: 8px;
+    color: #712cf9;
+}
+
+.section-details h6 {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.disciplines-list {
+    margin-top: 20px;
+}
+
+.discipline-item {
+    padding: 15px;
+    margin-bottom: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.discipline-item:hover {
+    background: #e9f7fe;
+    transform: translateX(5px);
+}
+
+.discipline-name {
+    font-weight: 600;
+    color: #712cf9;
+    margin-bottom: 5px;
+}
+
+.discipline-desc {
+    color: #555;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.modal-footer {
+    border-top: 1px solid #ecf0f1;
+    padding: 20px 25px;
+}
+
+.schedule-table {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+}
+
+.table th {
+    vertical-align: middle;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #712cf9 !important;
+    color: white !important;
+}
+
+.table-th-schedule{
+    background-color: #712cf9 !important;
+    color: white;
+}
+

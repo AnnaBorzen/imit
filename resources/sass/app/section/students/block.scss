@@ -1,0 +1,31 @@
+.student-block-news{
+    font-size: 20px;
+    border: 2px solid #eaeaea;
+    background-color: #eaeaea;
+    padding: 30px;
+    border-radius: 8px; /* Закругленные углы */
+    text-align: center;
+    font-weight: 600;
+    @media (max-width: 992px) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 20px;
+    }
+}
+
+.student-block-journal{
+    font-size: 24px;
+    border: 2px solid #eaeaea;
+    background-color: #eaeaea;
+    padding: 30px;
+    border-radius: 8px; /* Закругленные углы */
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    font-weight: 800;
+    @media (max-width: 992px) {
+        flex-direction: column;
+        margin-top: 20px;
+    }
+}
