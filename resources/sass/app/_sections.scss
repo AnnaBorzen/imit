@@ -54,37 +54,11 @@
     box-shadow: none; /* Убирает тень */
 }
 
-.table-schedule{
-    margin-top: 50px;
-    .btn-schedule-mobile{
-        margin-top: 30px;
-    }
-}
-
+// Список разделов (главная страница)
 @media (max-width: 992px) {
-    .btn-schedule-mobile{
-        min-width: 30px !important;
-        max-width: 30px !important;
-        padding: 8px 2rem;
-    }
-    .table-mobile{
-        font-size: 13px;
-    }
-    .student-info-item{
-        width: 100%;
-    }
     .homepage-list{
         text-align: center;
         margin-top: 20px;
         margin-bottom: 20px;
-    }
-}
-
-.student-info{
-    display: flex;
-    flex-direction: row;
-    align-content: center;
-    @media (max-width: 992px) {
-        flex-direction: column;
     }
 }

@@ -5,6 +5,7 @@
  */
 
 import './bootstrap';
+import 'bootstrap-icons/font/bootstrap-icons.css';
 import { createApp } from 'vue';
 import Schedule from '@/components/admin/Schedule.vue';
 import DnkSections from '@/components/admin/dnk/Sections.vue';
