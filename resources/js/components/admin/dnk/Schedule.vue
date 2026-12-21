@@ -101,7 +101,7 @@ export default {
         },
         async loadDisciplines() {
             try {
-                const response = await axios.get('/disciplinesAll');
+                const response = await axios.get('/admin/disciplines');
                 this.disciplines = response.data;
             } catch (error) {
                 console.error('Ошибка загрузки дисциплин:', error);
@@ -128,7 +128,7 @@ export default {
                         items: day.items
                     }));
 
-                const response = await axios.post('/dnk-schedule/update', {
+                const response = await axios.post('/admin/dnk-schedule/update', {
                     schedule: dataToSend
                 });
 

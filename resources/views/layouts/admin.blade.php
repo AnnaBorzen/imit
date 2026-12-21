@@ -45,7 +45,10 @@
                 <a href="index3.html" class="nav-link">Главная</a>
             </li>
             <li class="nav-item d-none d-sm-inline-block">
-                <a href="{{route('logout')}}" class="nav-link">Выход</a>
+                <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                    @csrf
+                    <button type="submit" class="nav-link btn btn-link border-0">Выход</button>
+                </form>
             </li>
         </ul>
     </nav>

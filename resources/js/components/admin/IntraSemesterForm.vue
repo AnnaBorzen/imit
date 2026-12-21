@@ -83,7 +83,7 @@ export default {
         },
         async saveSchedule() {
             try {
-                const response = await axios.post('/intra-semesters/update', {
+                const response = await axios.post('/admin/intra-semesters/update', {
                     schedule: this.localIntraSemesters
                 });
 

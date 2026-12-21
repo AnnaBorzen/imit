@@ -18,7 +18,7 @@ class ClearSessionCookies
 
         $response = $next($request);
 
-        $cookies = ['laravel_session', 'XSRF-TOKEN'];
+        $cookies = [config('session.cookie'), 'XSRF-TOKEN'];
         foreach ($cookies as $cookie) {
             $response->headers->clearCookie($cookie);
         }

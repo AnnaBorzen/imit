@@ -76,7 +76,7 @@ export default {
     methods: {
         async loadTypeSchedule() {
             try {
-                const response = await axios.get('/type_schedules');
+                const response = await axios.get('/admin/type-schedules');
                 this.type_schedules = response.data;
             } catch (error) {
                 console.error('Ошибка загрузки типов:', error);
@@ -89,9 +89,9 @@ export default {
 
             let url;
             if(this.isEdit){
-                url = '/schedule/update/' + this.scheduleGeneral.id;
+                url = '/admin/schedule/update/' + this.scheduleGeneral.id;
             }else{
-                url = '/schedule/store';
+                url = '/admin/schedule/store';
             }
 
             axios.post(url, formData, {

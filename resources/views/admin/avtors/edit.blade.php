@@ -10,6 +10,10 @@
                     </div>
 
                     <div class="card-body">
+                        @if(session('success'))
+                            <div class="alert alert-success">{{ session('success') }}</div>
+                        @endif
+
                         <div class="alert alert-info mb-4">
                             <p class="mb-1"><strong>Пользователь:</strong> {{ $author->last_name }} {{ $author->first_name }}</p>
                             <p class="mb-1"><strong>Email:</strong> {{ $author->email }}</p>

@@ -4,6 +4,12 @@
     <div class="container" style="text-align: center">
         <h2>Редактирование пользователя</h2>
 
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
         <div class="container mt-5 mb-3" style="text-align: left">
             <div class="row justify-content-center">
                 <div class="col-md-12">

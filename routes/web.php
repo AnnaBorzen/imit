@@ -1,31 +1,29 @@
 <?php
 
 use App\Http\Controllers\Journal\ArticlesController;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\ScheduleController;
 use App\Models\Teacher;
+use Illuminate\Support\Facades\Route;
 
-//Route::get('/', function () {
-//    return view('layouts.app');
-//});
+// Вход: в админку — только admin, в журнал — только author/redactor.
+// Страницы входа недоступны уже авторизованным (guest), попытки ограничены в контроллерах.
+Route::middleware('guest')->group(function () {
+    Route::get('/login', 'App\Http\Controllers\Admin\Auth\LoginController@index')->name('login');
+    Route::post('/login', 'App\Http\Controllers\Admin\Auth\LoginController@admincheck')->name('admin.login');
 
-//Auth::routes();
+    Route::get('/journalIMIT/login', 'App\Http\Controllers\Journal\LoginController@index')->name('login.journal');
+    Route::post('/journalIMIT/login', 'App\Http\Controllers\Journal\LoginController@admincheck')->name('journal.login.post');
 
+    // Регистрация автора журнала
+    Route::get('/journalIMIT/registration', 'App\Http\Controllers\Journal\AuthorsController@registration')->name('journal.registration');
+    Route::post('/journalIMIT/create', 'App\Http\Controllers\Journal\AuthorsController@create')->name('journal.author.create')
+        ->middleware('throttle:10,1');
+});
 
-//Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-Route::get('/login', 'App\Http\Controllers\Admin\Auth\LoginController@index')->name('login');
-Route::post('/login', 'App\Http\Controllers\Admin\Auth\LoginController@admincheck')->name('admin.login');
-//Route::post('/logout', 'App\Http\Controllers\LogoutController')->name('logout');
-//Route::group(['prefix' => 'admin'], function() {
-//
-//    Route::get('/', function () {
-//        return view('layouts.admin');
-//    });
-//
-//})->middleware(['admin']);
+// Единый выход из админки и журнала
+Route::post('/logout', 'App\Http\Controllers\LogoutController')->middleware(['auth', 'clear_cookies'])->name('logout');
 
-Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
+// Админ-панель: доступна только роли admin
+Route::prefix('admin')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/', function () {
         return view('layouts.admin');
     });
@@ -46,13 +44,22 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::post('/authors/update/{id}', 'App\Http\Controllers\Admin\AvtorController@update')->name('admin.author.update');
     Route::delete('/authors/delete/{id}', 'App\Http\Controllers\Admin\AvtorController@destroy')->name('admin.author.destroy');
 
-
     Route::get('/schedule/create', 'App\Http\Controllers\Admin\ScheduleController@createPanel')->name('admin.schedule.create');
     Route::get('/schedule/edit/{id}', 'App\Http\Controllers\Admin\ScheduleController@edit')->name('admin.schedule.edit');
     Route::delete('/schedule/delete/{id}', 'App\Http\Controllers\Admin\ScheduleController@destroy')->name('admin.schedule.destroy');
 
-    Route::post('/logout', 'App\Http\Controllers\Admin\Auth\LoginController@logout')->name('logout')
-        ->middleware('clear_cookies');
+    // Расписание, ДНК, инфо-блоки: изменения только для администратора
+    Route::post('/schedule/store', 'App\Http\Controllers\Admin\ScheduleController@store')->name('admin.schedule.store');
+    Route::post('/schedule/update/{id}', 'App\Http\Controllers\Admin\ScheduleController@update')->name('admin.schedule.update');
+    Route::get('/type-schedules', 'App\Http\Controllers\Admin\ScheduleController@getAllTypeSchedule')->name('admin.type-schedules');
+
+    Route::post('/dnk-section/store', 'App\Http\Controllers\Admin\DNKSectionController@store')->name('admin.dnk-section.store');
+    Route::post('/dnk-section/update/{id}', 'App\Http\Controllers\Admin\DNKSectionController@update')->name('admin.dnk-section.update');
+    Route::get('/disciplines', 'App\Http\Controllers\Admin\DNKSectionController@getAllDisciplines')->name('admin.disciplines');
+
+    Route::post('/dnk-schedule/update', 'App\Http\Controllers\Admin\DNKScheduleController@update')->name('admin.dnk-schedule.update');
+    Route::post('/intra-semesters/update', 'App\Http\Controllers\Admin\IntraSemesterController@update')->name('admin.intra-semester.update');
+    Route::post('/info-block/update', 'App\Http\Controllers\Admin\InfoBlockController@update')->name('admin.info-block.update');
 
     //ДНК
     Route::get('/dnk-application', 'App\Http\Controllers\Admin\DNKApplicationController@index')->name('admin.dnk-application');
@@ -69,58 +76,44 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/info-block', 'App\Http\Controllers\Admin\InfoBlockController@index')->name('admin.info-block');
 });
 
-//Журнал
-Route::get('/journalIMIT/login', 'App\Http\Controllers\Journal\LoginController@index')->name('login.journal');
-Route::post('/journalIMIT/login', 'App\Http\Controllers\Journal\LoginController@admincheck')->name('journal.login.post');
-
-Route::get('/journalIMIT/registration', 'App\Http\Controllers\Journal\AuthorsController@registration')->name('journal.registration');
-Route::post('/journalIMIT/create', 'App\Http\Controllers\Journal\AuthorsController@create')->name('journal.author.create');
-
-//журнал
-Route::get('/journalIMIT', 'App\Http\Controllers\App\JournalController@show')->name('app.journal');
-Route::get('/journalIMIT/article/{id}', 'App\Http\Controllers\App\JournalController@showArticle')->name('app.journal.article');
-
-Route::prefix('journal')->middleware(['authorOrRedactor'])->group(function () {
+// Кабинет журнала: только author/redactor (admin сюда не попадает)
+Route::prefix('journal')->middleware(['auth', 'role:author,redactor'])->group(function () {
     Route::get('/', 'App\Http\Controllers\Journal\ArticlesController@list')->name('journal.list');
 
     Route::get('/store', 'App\Http\Controllers\Journal\ArticlesController@store')->name('journal.store');
-    Route::post('/create', 'App\Http\Controllers\Journal\ArticlesController@create')->name('journal.articles.create');
+    Route::post('/create', 'App\Http\Controllers\Journal\ArticlesController@create')->name('journal.articles.create')
+        ->middleware('throttle:10,1');
     Route::get('/edit/{id}', 'App\Http\Controllers\Journal\ArticlesController@edit')->name('journal.articles.edit');
     Route::put('/update/{id}', 'App\Http\Controllers\Journal\ArticlesController@update')->name('journal.articles.update');
-    Route::get('/all', 'App\Http\Controllers\Journal\ArticlesController@listAll')->name('journal.articles.index');
-
-    Route::post('/author/edit/redactor/{id}', 'App\Http\Controllers\Journal\ArticlesController@editRedactor')->name('journal.articles.update.redactor');
 
     Route::get('/author/update', 'App\Http\Controllers\Journal\AuthorsController@update')->name('journal.author.update');
     Route::post('/author/edit', 'App\Http\Controllers\Journal\AuthorsController@edit')->name('journal.author.edit');
+
+    // Только редактор
+    Route::middleware('role:redactor')->group(function () {
+        Route::get('/all', 'App\Http\Controllers\Journal\ArticlesController@listAll')->name('journal.articles.index');
+        Route::post('/author/edit/redactor/{id}', 'App\Http\Controllers\Journal\ArticlesController@editRedactor')->name('journal.articles.update.redactor');
+    });
 });
 
-//ApiAdmin
-//чат
-Route::get('/message/{sender}', [ArticlesController::class, 'messages'])->middleware(['auth']);
-Route::post('/messages/{sender}', [ArticlesController::class, 'messagesPost'])->middleware(['auth']);
+// Чат автора с редактором (только участники статьи)
+Route::middleware(['auth', 'role:author,redactor'])->group(function () {
+    Route::get('/message/{sender}', [ArticlesController::class, 'messages'])->name('journal.messages');
+    Route::post('/messages/{sender}', [ArticlesController::class, 'messagesPost'])->name('journal.messages.store');
+});
+
+// Публичный журнал: только принятые статьи (фильтр в контроллере)
+Route::get('/journalIMIT', 'App\Http\Controllers\App\JournalController@show')->name('app.journal');
+Route::get('/journalIMIT/article/{id}', 'App\Http\Controllers\App\JournalController@showArticle')->name('app.journal.article');
+
+// Форма заявки в ДНК (публичная)
+Route::post('/dnk_application/create', 'App\Http\Controllers\App\DNKApplicationController@store')
+    ->middleware('throttle:10,1');
 
 Route::get('/', 'App\Http\Controllers\App\MainController@show')->name('app.main');
 Route::get('/applicant', 'App\Http\Controllers\App\ApplicantController@index')->name('app.applicant');
 Route::get('/school-student', 'App\Http\Controllers\App\SchoolStudentController@index')->name('app.schoolStudent');
 Route::get('/student', 'App\Http\Controllers\App\StudentsController@index')->name('app.students');
-
-Route::get('/teachersAll', 'App\Http\Controllers\Admin\TeacherController@getAll');
-Route::get('/disciplinesAll', 'App\Http\Controllers\Admin\DNKSectionController@getAllDisciplines');
-
-Route::post('/dnk-section/store', 'App\Http\Controllers\Admin\DNKSectionController@store');
-Route::post('/dnk-section/update/{id}', 'App\Http\Controllers\Admin\DNKSectionController@update');
-
-Route::post('/dnk_application/create', 'App\Http\Controllers\App\DNKApplicationController@store');
-
-Route::post('/schedule/store', 'App\Http\Controllers\Admin\ScheduleController@store');
-Route::post('/schedule/update/{id}', 'App\Http\Controllers\Admin\ScheduleController@update');
-
-Route::post('/dnk-schedule/update', 'App\Http\Controllers\Admin\DNKScheduleController@update');
-Route::post('/intra-semesters/update', 'App\Http\Controllers\Admin\IntraSemesterController@update');
-Route::post('/info-block/update', 'App\Http\Controllers\Admin\InfoBlockController@update');
-
-Route::get('/type_schedules', 'App\Http\Controllers\Admin\ScheduleController@getAllTypeSchedule');
 
 //App
 Route::get('/news', 'App\Http\Controllers\App\NewsController@show')->name('app.news');

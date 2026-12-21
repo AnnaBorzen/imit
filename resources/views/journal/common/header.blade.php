@@ -10,10 +10,11 @@
                     <a class="nav-link active" aria-current="page" href="{{ route('journal.list') }}">мои статьи</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ auth()->user()->role === 'admin' || auth()->user()->role === 'redactor' ? '' : 'disabled' }}"
-                       href="{{ auth()->user()->role === 'admin' || auth()->user()->role === 'redactor' ? route('journal.articles.index') : '#' }}"
-                       @if(auth()->user()->role  === 'admin' || auth()->user()->role === 'redactor') aria-disabled="true" @endif
-                       >все статьи</a>
+                    @if(auth()->user()->role === 'redactor')
+                        <a class="nav-link" href="{{ route('journal.articles.index') }}">все статьи</a>
+                    @else
+                        <a class="nav-link disabled" href="#" aria-disabled="true" tabindex="-1">все статьи</a>
+                    @endif
                 </li>
                 <li class="nav-item">
                     <a class="nav-link active" aria-current="page" href="{{ route('journal.author.update') }}">мой профиль</a>

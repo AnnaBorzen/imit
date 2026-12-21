@@ -18,7 +18,7 @@ class AvtorController extends Controller
     public function edit($id) {
         $author = Authors::findOrFail($id);
         $user = User::whereId($author->user_id)->first();
-        $author->role = $user->role;
+        $author->role = $user?->role;
         return view('admin.avtors.edit', compact('author'));
     }
 
@@ -26,17 +26,16 @@ class AvtorController extends Controller
     {
         $author = Authors::findOrFail($id);
         $user = User::findOrFail($author->user_id);
-        if($request['role'] === 'on'){
-            $user->update([
-                'role' => 'redactor',
-            ]);
-        } else {
-            $user->update([
-                'role' => 'author',
-            ]);
-        }
 
-        return view('admin.avtors.edit', compact('author'));
+        // администратора нельзя понизить до автора/редактора
+        abort_if($user->role === 'admin', 403, 'Нельзя изменить роль администратора.');
+
+        $user->update([
+            'role' => $request->boolean('role') ? 'redactor' : 'author',
+        ]);
+
+        return redirect()->route('admin.author.edit', $author->id)
+            ->with('success', 'Права пользователя обновлены');
     }
 
     public function destroy($id)

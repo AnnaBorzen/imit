@@ -94,7 +94,7 @@ export default {
         },
         async saveSchedule() {
             try {
-                const response = await axios.post('/info-block/update', {
+                const response = await axios.post('/admin/info-block/update', {
                     info_block: this.localInfoBlock
                 });
 

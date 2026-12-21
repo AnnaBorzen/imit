@@ -126,8 +126,8 @@ export default {
             formData.append('section', JSON.stringify(this.section));
 
             const url = this.isEdit
-                ? `/dnk-section/update/${this.section.id}`
-                : '/dnk-section/store';
+                ? `/admin/dnk-section/update/${this.section.id}`
+                : '/admin/dnk-section/store';
 
             axios.post(url, formData, {
                 headers: {

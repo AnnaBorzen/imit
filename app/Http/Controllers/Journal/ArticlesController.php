@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Journal;
 use App\Http\Controllers\Controller;
 use App\Models\Articl;
 use App\Models\Authors;
-use App\Models\DNKApplication;
 use App\Models\JournalStatus;
 use App\Models\TypeOfPublication;
 use Illuminate\Http\Request;
@@ -13,16 +12,12 @@ use Illuminate\Support\Facades\Auth;
 use App\Events\NewChatMessage;
 use App\Models\Message;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
-use PharIo\Manifest\Author;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class ArticlesController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware('authorOrRedactor');
-    }
+    // Контроллер доступен только author/redactor: middleware задаётся в routes/web.php
 
     public function list(){
         $user_id = Auth::id();
@@ -32,6 +27,8 @@ class ArticlesController extends Controller
     }
 
     public function listAll(){
+        Gate::authorize('viewAll', Articl::class);
+
         $articles = Articl::paginate(10);
 
         return view('journal.articles.list_all', compact('articles'));
@@ -98,16 +95,19 @@ class ArticlesController extends Controller
 
     public function edit($id){
         $article = Articl::with('status')->whereId($id)->firstOrFail();
+
+        // смотреть статью в кабинете могут только её автор и редакторы
+        Gate::authorize('view', $article);
+
         $typesOfPublication = TypeOfPublication::all();
         $statuses = JournalStatus::all();
         $user = User::where('id', $article->author_id)->first();
         $author = Authors::where('user_id', $article->author_id)->first();
 
-        if(auth()->user()->role === 'redactor'){
-            $sender = User::where('id', $article->author_id)->first();
-        } else if(auth()->user()->role === 'author') {
-            $sender = User::where('id', $article->redactor_id)->first();
-        }
+        // собеседник по чату: автор общается с назначенным редактором, редактор — с автором
+        $sender = auth()->id() === $article->author_id
+            ? User::where('id', $article->redactor_id)->first()
+            : $user;
 
         return view('journal.articles.edit', compact('article', 'typesOfPublication', 'user', 'author',
         'statuses', 'sender'));
@@ -115,6 +115,11 @@ class ArticlesController extends Controller
 
     public function update(Request $request, $id)
     {
+        $article = Articl::where('id', $id)->firstOrFail();
+
+        // изменять статью может только её автор (id из URL не даёт прав на чужую статью)
+        Gate::authorize('update', $article);
+
         try {
             $validatedData = $request->validate([
                 'title_ru' => 'required|max:255',
@@ -128,8 +133,6 @@ class ArticlesController extends Controller
                 'scientific_specialty'  => 'required|max:255',
                 'pdf_file' => 'nullable',
             ]);
-
-            $article = Articl::where('id', $id)->firstOrFail();
 
             try {
                 if($request->file('pdf_file')){
@@ -171,10 +174,18 @@ class ArticlesController extends Controller
     public function editRedactor(Request $request, $id){
         $article = Articl::whereId($id)->firstOrFail();
 
-        if($request['role'] === 'on') {
+        // только редактор; взять статью можно, если редактор не назначен,
+        // управлять статусом — только у статьи, назначенной на себя
+        Gate::authorize('redact', $article);
+
+        if($request->boolean('role')) {
+            $validated = $request->validate([
+                'status' => ['nullable', 'integer', 'exists:journal_status,id'],
+            ]);
+
             $article->update([
                 'redactor_id' => auth()->user()->id,
-                'status_id' => $request['status'] ?? $article->status_id,
+                'status_id' => $validated['status'] ?? $article->status_id,
             ]);
         } else {
             $article->update([
@@ -186,6 +197,8 @@ class ArticlesController extends Controller
     }
 
     public function messages($sender) {
+        $this->ensureChatPartner((int) $sender);
+
         return Message::query()
             ->where(function ($query) use ($sender) {
                 $query->where('sender_id', auth()->id())
@@ -201,10 +214,16 @@ class ArticlesController extends Controller
     }
 
     public function messagesPost(Request $request, $sender){
+        $this->ensureChatPartner((int) $sender);
+
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:5000'],
+        ]);
+
         $message = Message::create([
             'sender_id' => auth()->id(),
             'receiver_id' => $sender,
-            'text' => request()->input('message'),
+            'text' => $validated['message'],
         ]);
 
         Log::info("Попытка отправить событие NewChatMessage", [
@@ -219,6 +238,24 @@ class ArticlesController extends Controller
         }
 
         return $message;
+    }
+
+    /**
+     * Переписка разрешена только между автором статьи и её редактором.
+     */
+    private function ensureChatPartner(int $partnerId): void
+    {
+        abort_if($partnerId === (int) auth()->id(), 403);
+
+        $linked = Articl::where(function ($query) use ($partnerId) {
+            $query->where('author_id', auth()->id())
+                ->where('redactor_id', $partnerId);
+        })->orWhere(function ($query) use ($partnerId) {
+            $query->where('author_id', $partnerId)
+                ->where('redactor_id', auth()->id());
+        })->exists();
+
+        abort_unless($linked, 403, 'Переписка доступна только автору и редактору статьи');
     }
 
 }
