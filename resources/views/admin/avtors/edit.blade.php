@@ -26,7 +26,7 @@
                             <div class="form-group">
                                 <div class="custom-control custom-switch">
                                     <input type="checkbox" class="custom-control-input" id="editorRole" name="role"
-                                           {{ $author->role === 'redactor' ? 'checked' : '' }}>
+                                           {{ $role === \App\Enums\UserRole::Redactor ? 'checked' : '' }}>
                                     <label class="custom-control-label" for="editorRole">Назначить редактором</label>
                                     <small class="form-text text-muted">Пользователь получит доступ к редактированию материалов</small>
                                 </div>

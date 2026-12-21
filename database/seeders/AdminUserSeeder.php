@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\Authors;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -26,7 +27,7 @@ class AdminUserSeeder extends Seeder
             [
                 'name' => 'author',
                 'password' => Hash::make('password'),
-                'role' => 'author',
+                'role' => UserRole::Author,
             ]
         );
 
@@ -35,7 +36,7 @@ class AdminUserSeeder extends Seeder
             [
                 'name' => 'redactor',
                 'password' => Hash::make('password'),
-                'role' => 'redactor',
+                'role' => UserRole::Redactor,
             ]
         );
 
@@ -54,7 +55,6 @@ class AdminUserSeeder extends Seeder
                 'phone' => '+7 (999) 123-45-67',
                 'email' => 'author@imit.local',
                 'academic_degree_id' => 1,
-                'is_redactor' => false,
             ]
         );
 
@@ -72,7 +72,6 @@ class AdminUserSeeder extends Seeder
                 'phone' => '+7 (999) 765-43-21',
                 'email' => 'redactor@imit.local',
                 'academic_degree_id' => 2,
-                'is_redactor' => true,
             ]
         );
     }

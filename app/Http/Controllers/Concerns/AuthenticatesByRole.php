@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ trait AuthenticatesByRole
      * и неподходящей роли, чтобы не раскрывать, какие пользователи есть в системе.
      * Количество попыток ограничено: 5 в минуту на пару «логин|IP».
      *
-     * @param  array<int, string>  $roles
+     * @param  array<int, UserRole>  $roles
      */
     protected function attemptRoleLogin(Request $request, array $roles, string $redirectTo): RedirectResponse
     {
@@ -60,6 +61,6 @@ trait AuthenticatesByRole
      */
     protected function homeFor(?User $user): string
     {
-        return $user && $user->hasRole('admin') ? '/admin' : '/journal';
+        return $user?->isAdmin() ? '/admin' : '/journal';
     }
 }

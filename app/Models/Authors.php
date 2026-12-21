@@ -23,7 +23,6 @@ class Authors extends Model
         'phone',
         'email',
         'academic_degree_id',
-        'is_redactor',
     ];
 
 //    public function user()

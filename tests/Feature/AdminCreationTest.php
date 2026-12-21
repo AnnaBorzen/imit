@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Database\Seeders\DefaultAdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,9 +26,8 @@ class AdminCreationTest extends TestCase
 
         $this->assertNotNull($admin);
         $this->assertSame('root@imit.local', $admin->email);
-        $this->assertSame('admin', $admin->role);
+        $this->assertSame(UserRole::Admin, $admin->role);
         $this->assertTrue(Hash::check('secret123', $admin->password));
-        $this->assertDatabaseHas('admins', ['login' => 'root']);
     }
 
     public function test_command_falls_back_to_config_defaults(): void
@@ -44,7 +44,6 @@ class AdminCreationTest extends TestCase
             'role' => 'admin',
         ]);
         $this->assertTrue(Hash::check('secret123', User::where('name', 'superadmin')->value('password')));
-        $this->assertDatabaseHas('admins', ['login' => 'superadmin']);
     }
 
     public function test_command_does_not_duplicate_existing_admin_without_force(): void
@@ -87,14 +86,16 @@ class AdminCreationTest extends TestCase
             'name' => 'writer',
             'email' => 'writer@imit.local',
             'password' => 'secret123',
-            'role' => 'author',
+            'role' => UserRole::Author,
         ]);
 
         $this->artisan('app:create-admin', [
             'name' => 'writer',
             '--email' => 'writer@imit.local',
             '--password' => 'secret123',
-        ])->assertExitCode(1);
+        ])
+            ->expectsOutputToContain('не является администратором')
+            ->assertExitCode(1);
 
         $this->assertDatabaseHas('users', ['name' => 'writer', 'role' => 'author']);
     }
@@ -114,13 +115,11 @@ class AdminCreationTest extends TestCase
             'role' => 'admin',
         ]);
         $this->assertTrue(Hash::check('secret123', User::where('name', 'boss')->value('password')));
-        $this->assertDatabaseHas('admins', ['login' => 'boss']);
 
         // the seeder is idempotent
         $this->seed(DefaultAdminSeeder::class);
 
         $this->assertDatabaseCount('users', 1);
-        $this->assertDatabaseCount('admins', 1);
     }
 
     public function test_default_admin_seeder_refuses_demo_password_in_production(): void
@@ -170,7 +169,7 @@ class AdminCreationTest extends TestCase
             'name' => 'writer',
             'email' => 'writer@imit.local',
             'password' => 'secret123',
-            'role' => 'author',
+            'role' => UserRole::Author,
         ]);
 
         $this->post('/login', [

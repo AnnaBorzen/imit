@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\Authors;
 use App\Models\User;
@@ -18,8 +19,10 @@ class AvtorController extends Controller
     public function edit($id) {
         $author = Authors::findOrFail($id);
         $user = User::whereId($author->user_id)->first();
-        $author->role = $user?->role;
-        return view('admin.avtors.edit', compact('author'));
+        return view('admin.avtors.edit', [
+            'author' => $author,
+            'role' => $user?->role,
+        ]);
     }
 
     public function update(Request $request, $id)
@@ -28,10 +31,10 @@ class AvtorController extends Controller
         $user = User::findOrFail($author->user_id);
 
         // администратора нельзя понизить до автора/редактора
-        abort_if($user->role === 'admin', 403, 'Нельзя изменить роль администратора.');
+        abort_if($user->isAdmin(), 403, 'Нельзя изменить роль администратора.');
 
         $user->update([
-            'role' => $request->boolean('role') ? 'redactor' : 'author',
+            'role' => $request->boolean('role') ? UserRole::Redactor : UserRole::Author,
         ]);
 
         return redirect()->route('admin.author.edit', $author->id)

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -29,7 +30,38 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role' => UserRole::Author,
         ];
+    }
+
+    /**
+     * Пользователь с ролью администратора (/admin).
+     */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Admin,
+        ]);
+    }
+
+    /**
+     * Пользователь с ролью редактора журнала.
+     */
+    public function redactor(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Redactor,
+        ]);
+    }
+
+    /**
+     * Пользователь с ролью автора журнала (роль по умолчанию).
+     */
+    public function author(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => UserRole::Author,
+        ]);
     }
 
     /**

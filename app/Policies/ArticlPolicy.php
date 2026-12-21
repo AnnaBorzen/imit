@@ -12,7 +12,7 @@ class ArticlPolicy
      */
     public function view(User $user, Articl $article): bool
     {
-        return $this->isOwner($user, $article) || $user->hasRole('redactor');
+        return $this->isOwner($user, $article) || $user->isRedactor();
     }
 
     /**
@@ -29,7 +29,7 @@ class ArticlPolicy
      */
     public function redact(User $user, Articl $article): bool
     {
-        if (! $user->hasRole('redactor')) {
+        if (! $user->isRedactor()) {
             return false;
         }
 
@@ -42,7 +42,7 @@ class ArticlPolicy
      */
     public function viewAll(User $user): bool
     {
-        return $user->hasRole('redactor');
+        return $user->isRedactor();
     }
 
     private function isOwner(User $user, Articl $article): bool

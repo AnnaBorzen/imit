@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Admin;
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
@@ -51,8 +51,8 @@ class CreateAdmin extends Command
         $existingByName = User::where('name', $name)->first();
         $existingByEmail = User::where('email', $email)->first();
 
-        if ($existingByName && $existingByName->role !== 'admin') {
-            $this->error("Пользователь «{$name}» уже существует с ролью «{$existingByName->role}» и не является администратором.");
+        if ($existingByName && ! $existingByName->isAdmin()) {
+            $this->error("Пользователь «{$name}» уже существует с ролью «{$existingByName->role?->label()}» и не является администратором.");
 
             return self::FAILURE;
         }
@@ -80,14 +80,8 @@ class CreateAdmin extends Command
             [
                 'email' => $email,
                 'password' => Hash::make($password),
-                'role' => 'admin',
+                'role' => UserRole::Admin,
             ]
-        );
-
-        // legacy "admins" table, kept in sync for the Admin model (see AdminUserSeeder)
-        Admin::updateOrCreate(
-            ['login' => $name],
-            ['password' => Hash::make($password)]
         );
 
         $this->info("Администратор «{$name}» " . ($existingByName ? 'обновлён' : 'создан') . " (e-mail: {$email}).");

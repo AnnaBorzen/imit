@@ -12,7 +12,7 @@
             </div>
         </div>
         {{-- Блок редактора виден только редактору и только у чужой статьи --}}
-        @if(auth()->user()->role === 'redactor' && auth()->id() !== $user?->id)
+        @if(auth()->user()->isRedactor() && auth()->id() !== $user?->id)
             @if($article->redactor_id === null || (int) $article->redactor_id === (int) auth()->id())
             <div class="article-actions card">
                 <div class="card-body">

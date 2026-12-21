@@ -29,7 +29,6 @@ class SeedersTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'admin@imit.local', 'role' => 'admin']);
         $this->assertDatabaseHas('users', ['email' => 'author@imit.local', 'role' => 'author']);
         $this->assertDatabaseHas('users', ['email' => 'redactor@imit.local', 'role' => 'redactor']);
-        $this->assertDatabaseHas('admins', ['login' => 'admin']);
         $this->assertDatabaseCount('authors', 2);
 
         // demo content

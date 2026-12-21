@@ -27,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // уже вошедший пользователь не видит формы входа: admin → /admin, остальные → /journal
         $middleware->redirectUsersTo(function (Request $request) {
-            return $request->user()?->hasRole('admin') ? '/admin' : '/journal';
+            return $request->user()?->isAdmin() ? '/admin' : '/journal';
         });
     })
     ->withExceptions(function (Exceptions $exceptions) {

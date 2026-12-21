@@ -10,7 +10,7 @@
                     <a class="nav-link active" aria-current="page" href="{{ route('journal.list') }}">мои статьи</a>
                 </li>
                 <li class="nav-item">
-                    @if(auth()->user()->role === 'redactor')
+                    @if(auth()->user()->isRedactor())
                         <a class="nav-link" href="{{ route('journal.articles.index') }}">все статьи</a>
                     @else
                         <a class="nav-link disabled" href="#" aria-disabled="true" tabindex="-1">все статьи</a>

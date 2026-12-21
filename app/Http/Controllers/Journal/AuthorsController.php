@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Journal;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicDegress;
 use App\Models\Authors;
@@ -108,7 +109,7 @@ class AuthorsController extends Controller
             'name' => $validatedData['name'],
             'email' => $validatedData['email'],
             'password' => Hash::make($validatedData['password'],),
-            'role' => 'author',
+            'role' => UserRole::Author,
         ]);
 
         Authors::create([
@@ -124,7 +125,6 @@ class AuthorsController extends Controller
             'phone' => $validatedData['phone'],
             'email' => $validatedData['email'],
             'academic_degree_id' => $validatedData['academicDegres'],
-            'is_redactor' => false,
         ]);
             return redirect()->route('login.journal')
                 ->with('success', 'Автор успешно добавлен');

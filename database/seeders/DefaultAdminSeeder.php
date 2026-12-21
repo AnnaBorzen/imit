@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Admin;
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -37,14 +37,8 @@ class DefaultAdminSeeder extends Seeder
             [
                 'email' => $email,
                 'password' => Hash::make($password),
-                'role' => 'admin',
+                'role' => UserRole::Admin,
             ]
-        );
-
-        // legacy "admins" table, kept in sync for the Admin model
-        Admin::updateOrCreate(
-            ['login' => $name],
-            ['password' => Hash::make($password)]
         );
     }
 }

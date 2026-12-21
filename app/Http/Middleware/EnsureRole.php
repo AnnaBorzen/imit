@@ -9,7 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureRole
 {
     /**
-     * Пропускает дальше только пользователей с одной из переданных ролей.
+     * Пропускает дальше только пользователей с одной из переданных ролей
+     * (значения App\Enums\UserRole: admin, redactor, author).
      * Использование: role:admin или role:author,redactor.
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Auth;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Concerns\AuthenticatesByRole;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -30,6 +31,6 @@ class LoginController extends Controller
      */
     public function admincheck(Request $request): RedirectResponse
     {
-        return $this->attemptRoleLogin($request, ['admin'], '/admin');
+        return $this->attemptRoleLogin($request, [UserRole::Admin], '/admin');
     }
 }

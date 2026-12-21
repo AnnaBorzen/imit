@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -42,14 +43,41 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
         ];
     }
 
     /**
      * Проверяет, что у пользователя одна из переданных ролей.
+     * Принимает как enum, так и строки (например, параметры middleware role:admin,author).
      */
-    public function hasRole(string ...$roles): bool
+    public function hasRole(UserRole|string ...$roles): bool
     {
-        return in_array($this->role, $roles, true);
+        if (! $this->role instanceof UserRole) {
+            return false;
+        }
+
+        foreach ($roles as $role) {
+            if ($role instanceof UserRole ? $this->role === $role : $this->role->value === $role) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
+    public function isRedactor(): bool
+    {
+        return $this->role === UserRole::Redactor;
+    }
+
+    public function isAuthor(): bool
+    {
+        return $this->role === UserRole::Author;
     }
 }

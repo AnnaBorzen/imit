@@ -28,8 +28,8 @@ class MigrationsTest extends TestCase
             // DNK
             'dnk_section', 'dnk_discipline', 'dnk_schedule', 'dnk_application',
             'dnk_application_discipline',
-            // admin and chat
-            'admins', 'chat_messages',
+            // chat
+            'chat_messages',
         ];
 
         foreach ($tables as $table) {
@@ -42,6 +42,8 @@ class MigrationsTest extends TestCase
      */
     public function test_columns_used_by_the_application_exist(): void
     {
+        $this->assertTrue(Schema::hasColumns('users', ['name', 'email', 'password', 'role']));
+
         $this->assertTrue(Schema::hasColumns('general_schedule', [
             'name', 'date_start', 'date_end', 'groups', 'type_schedule_id',
             'file_path', 'isFile', 'active',
@@ -55,7 +57,7 @@ class MigrationsTest extends TestCase
         $this->assertTrue(Schema::hasColumns('authors', [
             'first_name', 'last_name', 'first_name_en', 'last_name_en', 'patronymic',
             'user_id', 'departament_id', 'date_of_birth', 'position_id',
-            'phone', 'email', 'academic_degree_id', 'is_redactor',
+            'phone', 'email', 'academic_degree_id',
         ]));
 
         $this->assertTrue(Schema::hasColumns('articles', [

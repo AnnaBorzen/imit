@@ -91,6 +91,11 @@ Without `--password` (and with an empty `ADMIN_PASSWORD`) the command asks for t
 terminal, or prints a generated 16-character password once when there is no terminal. The
 administrator signs in at `/login` with the login (`name`) and the password.
 
+A user has exactly one role from the `App\Enums\UserRole` enum: `admin` (only `/admin`),
+`author` (`/journal` with own articles) or `redactor` (`/journal` plus `/journal/all`). The role
+lives in `users.role` and has no default value, the login (`users.name`) is unique; there is no
+separate `admins` table or `admin` guard — an administrator is simply a user with the `admin` role.
+
 The chat uses Laravel Reverb. `docker-compose.yml` provides development keys
 (`REVERB_APP_ID=539200`, `REVERB_APP_KEY=imit-dev-key`, `REVERB_APP_SECRET=imit-dev-secret`);
 override them with real values (for example by exporting `REVERB_APP_*` before `make up`
@@ -124,7 +129,8 @@ The schema is fully reproducible from migrations (`php artisan migrate:fresh --s
   `dnk_section`, `dnk_discipline`, `dnk_schedule`, `dnk_application`, `dnk_application_discipline`;
 - journal — `authors`, `articles`;
 - news and content — `news`, `groups_vk`, `gallery`, `images`, `docs_vk`, `doc_vk`;
-- misc — `users`, `admins`, `info_block`, `chat_messages`.
+- misc — `users` (roles `admin` / `redactor` / `author`, see `App\Enums\UserRole`),
+  `info_block`, `chat_messages`.
 
 Seeders:
 
@@ -147,7 +153,12 @@ php artisan test        # or `make test` inside Docker
 The suite uses SQLite in memory (`phpunit.xml`), so `pdo_sqlite` must be installed.
 It covers the schema (`MigrationsTest`), rollback of every migration (`MigrationRollbackTest`),
 the seeders (`SeedersTest`) and the administrator creation (`AdminCreationTest`:
-`app:create-admin`, `DefaultAdminSeeder`, signing in to `/admin`).
+`app:create-admin`, `DefaultAdminSeeder`, signing in to `/admin`). The role model is tested by
+`UserRoleTest` (enum values and labels), `UserRoleModelTest` (enum cast, `hasRole()` and the
+`User` helpers), `RoleSchemaTest` and `RoleMigrationTest` (no `admins` table, no
+`authors.is_redactor`, unique `users.name`, no default role, legacy `role = "user"` becomes
+`author`), `RoleAccessTest` (access matrix for `/admin`, `/journal`, `/journal/all`) and
+`RoleLoginTest` (separate admin and journal logins, identical error, throttling).
 
 ## Roadmap / known limitations
 
