@@ -15,6 +15,9 @@ class GeneralSchedule extends Model
         'date_end',
         'groups',
         'type_schedule_id',
+        'file_path',
+        'isFile',
+        'active',
     ];
 
     public function typeSchedule()

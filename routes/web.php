@@ -49,7 +49,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
 
     Route::get('/schedule/create', 'App\Http\Controllers\Admin\ScheduleController@createPanel')->name('admin.schedule.create');
     Route::get('/schedule/edit/{id}', 'App\Http\Controllers\Admin\ScheduleController@edit')->name('admin.schedule.edit');
-    Route::delete('/teacher/delete/{id}', 'App\Http\Controllers\Admin\ScheduleController@destroy')->name('admin.schedule.destroy');
+    Route::delete('/schedule/delete/{id}', 'App\Http\Controllers\Admin\ScheduleController@destroy')->name('admin.schedule.destroy');
 
     Route::post('/logout', 'App\Http\Controllers\Admin\Auth\LoginController@logout')->name('logout')
         ->middleware('clear_cookies');
@@ -123,10 +123,6 @@ Route::post('/info-block/update', 'App\Http\Controllers\Admin\InfoBlockControlle
 Route::get('/type_schedules', 'App\Http\Controllers\Admin\ScheduleController@getAllTypeSchedule');
 
 //App
-Route::get('/schedule', 'App\Http\Controllers\App\ScheduleController@getAll')->name('app.schedule');
-Route::get('/schedule/show/{id}', 'App\Http\Controllers\App\ScheduleController@show')->name('app.schedule.show');
-Route::get('/schedule/export/{id}', 'App\Http\Controllers\App\ScheduleController@wordExport')->name('app.schedule.export');
-
 Route::get('/news', 'App\Http\Controllers\App\NewsController@show')->name('app.news');
 
 Route::get('/teacher', 'App\Http\Controllers\App\TeacherController@index')->name('app.teachers');

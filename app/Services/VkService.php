@@ -14,7 +14,8 @@ class VkService
     public static function getGroupInfo($groupId)
     {
         $vk = new VKApiClient();
-        $vk_token = config('service.vk_token');
+        $vk_token = config('services.vk_token');
+
         return $vk->groups()->getById($vk_token, [
             'group_id' => $groupId,
             'fields' => 'name, members_count'
@@ -24,6 +25,8 @@ class VkService
     public static function getGroupPosts($groupId, $count = 25)
     {
         $vk = new VKApiClient();
+        $vk_token = config('services.vk_token');
+
         return $vk->wall()->get($vk_token, [
             'owner_id' => -$groupId,
             'count' => $count,

@@ -9,10 +9,10 @@ class DNKSection extends Model
 {
     use HasFactory;
     protected $table = "dnk_section";
-    public $timestamps = false;
     protected $fillable = [
         'name',
         'description',
+        'file_path',
     ];
 
     public function disciplines()

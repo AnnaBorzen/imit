@@ -13,9 +13,11 @@ return new class extends Migration
     {
         Schema::create('general_schedule', function (Blueprint $table) {
             $table->id();
-            $table->boolean('active')->default(false);;
+            $table->boolean('active')->default(false);
             $table->dateTime('date_start');
             $table->dateTime('date_end');
+            $table->string('groups')->nullable();
+            $table->unsignedBigInteger('type_schedule_id')->nullable()->index();
         });
     }
 

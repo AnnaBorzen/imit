@@ -9,7 +9,6 @@ class DNKDiscipline extends Model
 {
     use HasFactory;
     protected $table = "dnk_discipline";
-    public $timestamps = false;
     protected $fillable = [
         'name',
         'description',

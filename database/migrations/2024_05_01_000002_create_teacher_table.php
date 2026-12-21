@@ -11,12 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('group_schedule', function (Blueprint $table) {
+        Schema::create('teacher', function (Blueprint $table) {
             $table->id();
-            $table->integer('schedule_generate_id');
-            $table->integer('group_id');
-            $table->integer('schedule_id');
-            $table->timestamps();
+            $table->string('name');
+            $table->string('surname');
+            $table->string('patronymic')->nullable();
+            $table->string('post')->nullable();
+            $table->unsignedBigInteger('departments_id')->nullable()->index();
         });
     }
 
@@ -25,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('group_schedule');
+        Schema::dropIfExists('teacher');
     }
 };

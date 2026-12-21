@@ -16,7 +16,7 @@ class JournalController extends Controller
         $search = request('search');
 
         $articles = Articl::when($search, function($query) use ($search) {
-            return $query->where('title', 'like', '%'.$search.'%');
+            return $query->where('title_ru', 'like', '%'.$search.'%');
         })->paginate(6);
 
         foreach ($articles as $article) {
