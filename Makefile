@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 DC := docker compose
 
-.PHONY: help up down down-v restart fresh migrate seed assets test logs ps shell
+.PHONY: help up down down-v restart fresh migrate seed admin assets test logs ps shell
 
 help: ## Show available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -27,6 +27,9 @@ migrate: ## Run pending migrations
 
 seed: ## Run seeders
 	$(DC) exec app php artisan db:seed --force
+
+admin: ## Create the default /admin administrator (or reset it with php artisan app:create-admin --force)
+	$(DC) exec app php artisan app:create-admin
 
 assets: ## Install npm packages and build frontend assets
 	$(DC) run --rm assets

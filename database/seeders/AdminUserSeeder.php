@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Admin;
 use App\Models\Authors;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -11,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 /**
  * Demo accounts. The password is the same for every account: "password".
  *
- * - admin    — /admin panel (users.role = admin)
+ * - admin    — /admin panel (users.role = admin), created by DefaultAdminSeeder
  * - author   — /journalIMIT author cabinet (users.role = author)
  * - redactor — /journalIMIT redactor cabinet (users.role = redactor)
  */
@@ -19,20 +18,8 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@imit.local'],
-            [
-                'name' => 'admin',
-                'password' => Hash::make('password'),
-                'role' => 'admin',
-            ]
-        );
-
-        // legacy "admins" table, kept in sync for the Admin model
-        Admin::updateOrCreate(
-            ['login' => 'admin'],
-            ['password' => Hash::make('password')]
-        );
+        // the /admin administrator comes from ADMIN_LOGIN / ADMIN_EMAIL / ADMIN_PASSWORD
+        $this->call(DefaultAdminSeeder::class);
 
         $author = User::updateOrCreate(
             ['email' => 'author@imit.local'],

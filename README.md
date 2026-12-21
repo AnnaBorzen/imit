@@ -58,6 +58,7 @@ make ps                 # container status
 make logs               # follow logs
 make migrate            # run pending migrations
 make seed               # run seeders
+make admin              # create the default /admin administrator (asks for the password)
 make test               # php artisan test (SQLite in memory)
 make shell              # bash inside the app container
 make down               # stop the stack (database volume is kept)
@@ -71,6 +72,24 @@ Demo accounts (password `password` for all of them):
 | `admin` | `admin@imit.local` | `admin` | `/login` → `/admin` |
 | `author` | `author@imit.local` | `author` | `/journalIMIT/login` → `/journal` |
 | `redactor` | `redactor@imit.local` | `redactor` | `/journalIMIT/login` → `/journal` |
+
+The administrator of the `/admin` panel is created by `DefaultAdminSeeder` (called from
+`AdminUserSeeder`, so `make fresh` creates it too) from `ADMIN_LOGIN`, `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` in `.env`; empty values fall back to `admin` / `admin@imit.local` / `password`.
+To create an administrator on an existing database — including a production one, where the demo
+password is refused and `ADMIN_PASSWORD` is required — use the command:
+
+```bash
+make admin                                   # inside Docker; asks for the password (or generates one)
+php artisan app:create-admin                 # login/e-mail/password from ADMIN_* in .env
+php artisan app:create-admin boss --email=boss@example.com --password='Str0ngPass'
+php artisan app:create-admin boss --email=boss@example.com --password='Str0ngPass' --force   # reset
+php artisan db:seed --class=DefaultAdminSeeder --force    # admin only, no demo accounts
+```
+
+Without `--password` (and with an empty `ADMIN_PASSWORD`) the command asks for the password in a
+terminal, or prints a generated 16-character password once when there is no terminal. The
+administrator signs in at `/login` with the login (`name`) and the password.
 
 The chat uses Laravel Reverb. `docker-compose.yml` provides development keys
 (`REVERB_APP_ID=539200`, `REVERB_APP_KEY=imit-dev-key`, `REVERB_APP_SECRET=imit-dev-secret`);
@@ -111,7 +130,10 @@ Seeders:
 
 - `ReferenceDataSeeder` — dictionaries with fixed IDs, because part of the code relies on them
   (departments 2–7 are used by the department routes, `type_schedule` 1–4 by the student page);
-- `AdminUserSeeder` — demo accounts `admin` / `author` / `redactor` and their `authors` profiles;
+- `DefaultAdminSeeder` — the `/admin` administrator from `ADMIN_LOGIN` / `ADMIN_EMAIL` /
+  `ADMIN_PASSWORD` (no demo data; refuses the demo password when `APP_ENV=production`);
+- `AdminUserSeeder` — calls `DefaultAdminSeeder` and adds the demo accounts `author` / `redactor`
+  with their `authors` profiles;
 - `DemoContentSeeder` — 13 teachers, DNK section with schedule, info blocks, intra-semester
   assessment, 4 news items, 3 journal articles and 4 PDF schedules (demo PDFs are generated in
   `storage/app/public`).
@@ -123,8 +145,9 @@ php artisan test        # or `make test` inside Docker
 ```
 
 The suite uses SQLite in memory (`phpunit.xml`), so `pdo_sqlite` must be installed.
-It covers the schema (`MigrationsTest`), rollback of every migration (`MigrationRollbackTest`)
-and the seeders (`SeedersTest`).
+It covers the schema (`MigrationsTest`), rollback of every migration (`MigrationRollbackTest`),
+the seeders (`SeedersTest`) and the administrator creation (`AdminCreationTest`:
+`app:create-admin`, `DefaultAdminSeeder`, signing in to `/admin`).
 
 ## Roadmap / known limitations
 
